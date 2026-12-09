@@ -16,33 +16,10 @@ vim.opt.laststatus = 3
 vim.opt.expandtab = true
 vim.opt.scrolloff = 10
 vim.opt.clipboard = "unnamedplus"
--- Prefer PowerShell 7. A Windows PowerShell 5.1 child of pwsh inherits pwsh's
--- PSModulePath, so :terminal would load PowerShell 7's modules into a 5.1 session
--- and break on them (Terminal-Icons 0.11.0 -> "Import-PowerShellDataFile is not
--- recognized").
-if vim.fn.has("win32") == 1 then
-  local pwsh = "powershell.exe"
-  if vim.fn.executable("pwsh") == 1 then
-    pwsh = "pwsh"
-  else
-    -- A Store/MSIX PowerShell 7 is on PATH only through its app-execution
-    -- alias, a 0-byte reparse point that executable() and jobstart() both
-    -- reject ("is not executable"). Resolve it to the real exe under
-    -- Program Files\WindowsApps; readlink tracks Store version bumps, and
-    -- that folder cannot be globbed (ACL-locked).
-    local alias = vim.fn.expand("~/AppData/Local/Microsoft/WindowsApps/pwsh.exe")
-    local real = vim.uv.fs_readlink(alias)
-    if real and vim.fn.executable(real) == 1 then
-      -- 'shell' is split on whitespace (by :terminal, system() and Snacks'
-      -- parser alike), so a path under "Program Files" must be quoted.
-      pwsh = real:find("%s") and ('"' .. real .. '"') or real
-    end
-  end
-  vim.opt.shell = pwsh
-  vim.opt.shellcmdflag = "-NoLogo -NoProfile -ExecutionPolicy RemoteSigned -Command"
-  vim.opt.shellquote = ""
-  vim.opt.shellxquote = ""
-end
+vim.opt.shell = "powershell.exe"
+vim.opt.shellcmdflag = "-NoLogo -NoProfile -ExecutionPolicy RemoteSigned -Command"
+vim.opt.shellquote = ""
+vim.opt.shellxquote = ""
 vim.opt.backupskip = { "/tmp/*", "/private/tmp/*" }
 vim.opt.inccommand = "split"
 vim.opt.ignorecase = true -- Case insensitive searching UNLESS /C or capital in search
