@@ -170,6 +170,7 @@ jumps to the other end of the selections.
 | `y` | Copy each selection separately |
 | `p` / `P` | Paste; each cursor gets back its own copied text |
 | `r{char}` `~` `J` | Replace character, toggle case, join lines |
+| `S{char}` | Surround every selection (or the word under each cursor): `S"`, `S'`, `S)`, `S]` |
 | `ciw` `ci"` `dw` `yiw` | Operators with text objects work in cursor mode |
 
 Everything you type in Insert mode appears at all cursors live. Press `Esc` once
@@ -205,6 +206,41 @@ HTML / JSX: add the same attribute to several tags
 Rust / Go / Python: turn a column of names into struct fields or dict keys
   Ctrl+v select the column -> \\c -> A -> type ': String,' -> Esc Esc
 ```
+
+### Wrap several words in quotes or brackets at once
+
+With multi-cursor active, press `S` then the character to wrap with: `S"` gives
+`"word"`, `S'` gives `'word'`, `S)` gives `(word)`, `S]` gives `[word]`,
+`S}` gives `{word}`, `` S` `` gives `` `word` ``. If you only have thin cursors
+(no highlighted selections), `S` wraps the word under each cursor.
+
+How you select the words depends on where they are:
+
+| Situation | Keys | Result |
+|-----------|------|--------|
+| The **same word** in several places | cursor on the word, `Ctrl+n` once per occurrence (or `\\A` for all), then `S"` | `foo + foo` -> `"foo" + "foo"` |
+| **Different words on consecutive lines** | cursor on the first word, `Ctrl+Down` once per extra line, then `S"` | each line's word gets quoted |
+| **Different words on one line**, e.g. `[foo, bar, baz, qux]` | cursor inside the brackets, `vi[`, then `\\/`, type `\w\+`, `Enter`, then `S"` | `["foo", "bar", "baz", "qux"]` |
+| **Different words anywhere** | `Ctrl+LeftClick` on each word, then `S"` | each clicked word gets quoted |
+
+```
+Step by step for a list on one line:  [foo, bar, baz, qux]
+  vi[        select everything inside the brackets  (vi( for parentheses, or v + motions)
+  \\/        "find a pattern inside this selection"
+  \w\+       the pattern: every word
+  Enter      now each word is its own selection
+  S"         wrap them all in quotes
+  Esc        exit multi-cursor
+```
+
+Things that make it fail:
+
+- Selecting with plain Visual mode (`v`): that is one selection, so `S"` wraps the whole stretch once.
+- Pressing `Ctrl+n` on different words: it only adds more occurrences of the **first** word.
+- `Ctrl+Down` skips lines shorter than the cursor's column; start from a column every line reaches.
+- A Neovim session opened before the multi-cursor keys were added; quit and reopen it.
+
+To edit the words instead of wrapping them, use `c` (retype), `i` (add at the start) or `a` (add at the end) while they are selected.
 
 ### Often faster than multi-cursor
 
