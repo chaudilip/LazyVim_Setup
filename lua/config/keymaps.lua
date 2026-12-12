@@ -64,6 +64,12 @@ keymap.set("n", "<C-w><Down>", "<C-w>-", opts)
 keymap.set("n", "<A-Up>", ":m .-1<CR>==", opts)
 keymap.set("n", "<A-Down>", ":m .+2<CR>==", opts)
 
+-- Multi-cursor: add a cursor on the line below / above (like VS Code's
+-- Ctrl+Alt+Down/Up). LazyVim binds <C-Up>/<C-Down> to window resize, which
+-- shadows vim-visual-multi's defaults; resize stays on <C-w><arrows>.
+keymap.set("n", "<C-Down>", "<Plug>(VM-Add-Cursor-Down)", {})
+keymap.set("n", "<C-Up>", "<Plug>(VM-Add-Cursor-Up)", {})
+
 -- Diagnostics navigation
 keymap.set("n", "<C-j>", function()
   vim.diagnostic.goto_next()

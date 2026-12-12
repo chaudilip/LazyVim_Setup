@@ -34,6 +34,10 @@ require("lazy").setup({
     {
       "mg979/vim-visual-multi",
       branch = "master",
+      init = function()
+        -- Ctrl+LeftClick adds a cursor, Ctrl+RightClick selects the clicked word
+        vim.g.VM_mouse_mappings = 1
+      end,
     },
     {
       "nvim-telescope/telescope-fzf-native.nvim",
